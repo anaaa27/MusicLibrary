@@ -1,0 +1,426 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Capstone.Core.ViewModels"
+        xmlns:svc="using:Capstone.Core.Services"
+        xmlns:m="using:Capstone.Core.Models"
+        xmlns:ui="using:Capstone.Ui"
+        x:Class="Capstone.Ui.MainWindow"
+        x:DataType="vm:CatalogueViewModel"
+        x:Name="RootWindow"
+        Title="Music Library — SharpQuest"
+        Width="1200" Height="720"
+        MinWidth="960" MinHeight="580"
+        Background="#0F0F12"
+        WindowStartupLocation="CenterScreen">
+
+    <Window.Styles>
+        <Style Selector="Button.purple">
+            <Setter Property="Background" Value="#8B5CF6"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="CornerRadius" Value="18"/>
+            <Setter Property="Padding" Value="16,8"/>
+        </Style>
+        <Style Selector="Button.ghost">
+            <Setter Property="Background" Value="#23212B"/>
+            <Setter Property="Foreground" Value="#E5E5EA"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="CornerRadius" Value="18"/>
+            <Setter Property="Padding" Value="14,8"/>
+        </Style>
+        <Style Selector="Button.sortHeader">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="#7E7A8F"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Padding" Value="0"/>
+        </Style>
+        <Style Selector="ListBoxItem">
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Padding" Value="10,8"/>
+            <Setter Property="Margin" Value="0,2"/>
+        </Style>
+        <Style Selector="ListBoxItem:selected /template/ ContentPresenter">
+            <Setter Property="Background" Value="#2E2545"/>
+        </Style>
+    </Window.Styles>
+
+    <Grid RowDefinitions="Auto, *, Auto, Auto" Margin="20">
+        <!-- ROW 0: HEADER + SEARCH + GENRE FILTER -->
+        <Grid Grid.Row="0" ColumnDefinitions="Auto, *, 12, 175" Margin="0,0,0,16">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Spacing="10" Margin="0,0,22,0">
+                <Border Width="30" Height="30" CornerRadius="15" Background="#8B5CF6">
+                    <PathIcon Width="15" Height="15" Foreground="#FFFFFF"
+                              Data="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
+                </Border>
+                <TextBlock Text="SharpQuest Music" FontSize="22" FontWeight="Bold" Foreground="#FFFFFF"
+                           VerticalAlignment="Center"/>
+            </StackPanel>
+
+            <Border Grid.Column="1" Background="#1C1B22" BorderBrush="#2E2C38" BorderThickness="1"
+                    CornerRadius="20" Padding="14,4">
+                <DockPanel>
+                    <PathIcon Width="15" Height="15" Foreground="#9CA3AF" Margin="0,0,10,0"
+                              Data="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
+                    <Button DockPanel.Dock="Right" Command="{Binding ClearSearchCommand}"
+                            Background="Transparent" Foreground="#9CA3AF" Padding="6,2" Content="✕"/>
+                    <TextBox Text="{Binding Filter, Mode=TwoWay}"
+                             PlaceholderText="Search library or type an artist to import..."
+                             Background="Transparent"
+                             BorderThickness="0"
+                             Foreground="#FFFFFF"
+                             FontSize="14"/>
+                </DockPanel>
+            </Border>
+
+            <ComboBox Grid.Column="3"
+                      ItemsSource="{Binding GenreOptions}"
+                      SelectedItem="{Binding SelectedGenre, Mode=TwoWay}"
+                      HorizontalAlignment="Stretch"
+                      VerticalAlignment="Center"/>
+        </Grid>
+
+        <!-- ROW 1: SIDEBAR + CENTER (DISCOVER / LIBRARY) + DETAILS -->
+        <Grid Grid.Row="1" ColumnDefinitions="235, 16, 3.2*, 16, 2*">
+            <!-- COLUMN 0: NAVIGATION & PLAYLIST SIDEBAR -->
+            <Border Grid.Column="0" Background="#16151C" CornerRadius="14" Padding="14">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="BROWSE" FontSize="11" FontWeight="Bold"
+                               Foreground="#7E7A8F" Margin="4,2,0,8"/>
+
+                    <Button DockPanel.Dock="Top" Command="{Binding ShowDiscoverCommand}"
+                            Classes="purple" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                            Margin="0,0,0,8">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <PathIcon Width="14" Height="14" Foreground="#FFFFFF"
+                                      Data="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
+                            <TextBlock Text="Discover"/>
+                        </StackPanel>
+                    </Button>
+
+                    <Button DockPanel.Dock="Top" Command="{Binding ShowAllTracksCommand}"
+                            Classes="ghost" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                            Margin="0,0,0,14">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <PathIcon Width="14" Height="14" Foreground="#E5E5EA"
+                                      Data="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
+                            <TextBlock Text="All Tracks"/>
+                        </StackPanel>
+                    </Button>
+
+                    <TextBlock DockPanel.Dock="Top" Text="PLAYLISTS" FontSize="11" FontWeight="Bold"
+                               Foreground="#7E7A8F" Margin="4,0,0,8"/>
+
+                    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                        <Button DockPanel.Dock="Right" Content="+" Command="{Binding CreatePlaylistCommand}"
+                                Classes="purple" Padding="12,6" Margin="6,0,0,0"/>
+                        <TextBox Text="{Binding NewPlaylistName, Mode=TwoWay}"
+                                 PlaceholderText="New playlist..."
+                                 Background="#22202B"
+                                 BorderBrush="#322F3F"
+                                 Foreground="#FFFFFF"
+                                 CornerRadius="14"
+                                 FontSize="12"/>
+                    </DockPanel>
+
+                    <ListBox ItemsSource="{Binding Playlists}"
+                             SelectedItem="{Binding ActivePlaylist, Mode=TwoWay}"
+                             Background="Transparent"
+                             BorderThickness="0">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="svc:UserPlaylist">
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" Content="✕"
+                                            IsVisible="{Binding CanDelete}"
+                                            Command="{Binding #RootWindow.((vm:CatalogueViewModel)DataContext).DeletePlaylistCommand}"
+                                            CommandParameter="{Binding}"
+                                            Background="Transparent" Foreground="#6B7280" Padding="6,2"/>
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold"
+                                                   Foreground="#FFFFFF" TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Text="{Binding CountText}" FontSize="11" Foreground="#9CA3AF"/>
+                                    </StackPanel>
+                                </DockPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+            </Border>
+
+            <!-- COLUMN 2: SWITCHABLE CENTER AREA (DISCOVER VIEW vs LIBRARY VIEW) -->
+            <Grid Grid.Column="2">
+                <!-- VIEW A: DISCOVER / RECOMMENDATIONS -->
+                <Border IsVisible="{Binding IsDiscoverView}" Background="#16151C" CornerRadius="14" Padding="18">
+                    <ScrollViewer>
+                        <StackPanel Spacing="16">
+                            <Border CornerRadius="14" Padding="20,16">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                                        <GradientStop Color="#7C3AED" Offset="0"/>
+                                        <GradientStop Color="#3B1D6E" Offset="0.6"/>
+                                        <GradientStop Color="#1C1929" Offset="1"/>
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" Content="↻ Refresh Mix"
+                                            Command="{Binding RefreshDiscoveryCommand}"
+                                            Background="#2A2142" Foreground="#FFFFFF" FontWeight="SemiBold"
+                                            CornerRadius="16" Padding="12,7" VerticalAlignment="Center"/>
+                                    <StackPanel Spacing="4">
+                                        <TextBlock Text="DISCOVER &amp; RECOMMENDATIONS" FontSize="11" FontWeight="Bold"
+                                                   Foreground="#DDD6FE"/>
+                                        <TextBlock Text="Curated Picks by Genre" FontSize="20" FontWeight="Bold"
+                                                   Foreground="#FFFFFF"/>
+                                        <TextBlock Text="Click any card to inspect details, + Library to save, or ▶ for 30s preview"
+                                                   FontSize="12" Foreground="#E9D5FF"/>
+                                    </StackPanel>
+                                </DockPanel>
+                            </Border>
+
+                            <TextBlock Text="Loading recommendations..."
+                                       IsVisible="{Binding IsDiscoveryLoading}"
+                                       Foreground="#C084FC" FontSize="13"/>
+
+                            <ItemsControl ItemsSource="{Binding DiscoverySections}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="svc:DiscoverySection">
+                                        <StackPanel Spacing="10" Margin="0,0,0,18">
+                                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                                <Border Width="4" Height="18" CornerRadius="2" Background="#A855F7"/>
+                                                <TextBlock Text="{Binding Title}" FontSize="16" FontWeight="Bold"
+                                                           Foreground="#FFFFFF" VerticalAlignment="Center"/>
+                                                <TextBlock Text="{Binding Subtitle}" FontSize="12" Foreground="#9CA3AF"
+                                                           VerticalAlignment="Center"/>
+                                            </StackPanel>
+
+                                            <ScrollViewer HorizontalScrollBarVisibility="Auto"
+                                                          VerticalScrollBarVisibility="Disabled">
+                                                <ItemsControl ItemsSource="{Binding Tracks}">
+                                                    <ItemsControl.ItemsPanel>
+                                                        <ItemsPanelTemplate>
+                                                            <StackPanel Orientation="Horizontal" Spacing="12"/>
+                                                        </ItemsPanelTemplate>
+                                                    </ItemsControl.ItemsPanel>
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate x:DataType="m:StudioTrack">
+                                                            <Border Width="168" Background="#1F1D29" BorderBrush="#2D2A3B"
+                                                                    BorderThickness="1" CornerRadius="12" Padding="10">
+                                                                <StackPanel Spacing="6">
+                                                                    <Button Background="Transparent"
+                                                                            Padding="0"
+                                                                            BorderThickness="0"
+                                                                            HorizontalAlignment="Stretch"
+                                                                            HorizontalContentAlignment="Stretch"
+                                                                            Command="{Binding #RootWindow.((vm:CatalogueViewModel)DataContext).SelectTrackCommand}"
+                                                                            CommandParameter="{Binding}">
+                                                                        <StackPanel Spacing="6">
+                                                                            <Border Height="124" CornerRadius="8" Background="#2A243B" ClipToBounds="True">
+                                                                                <Grid>
+                                                                                    <TextBlock Text="♫" FontSize="34" Foreground="#A855F7"
+                                                                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                                                    <Image ui:RemoteImage.Url="{Binding ArtworkUrl}" Stretch="UniformToFill"/>
+                                                                                    <Button Content="▶"
+                                                                                            Command="{Binding #RootWindow.((vm:CatalogueViewModel)DataContext).OpenPreviewCommand}"
+                                                                                            CommandParameter="{Binding}"
+                                                                                            Width="34" Height="34"
+                                                                                            HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                                                                                            Margin="0,0,8,8"
+                                                                                            Classes="purple" Padding="0"/>
+                                                                                </Grid>
+                                                                            </Border>
+
+                                                                            <TextBlock Text="{Binding Title}" FontSize="13" FontWeight="Bold"
+                                                                                       Foreground="#FFFFFF" TextTrimming="CharacterEllipsis"/>
+                                                                            <TextBlock Text="{Binding Credit.Artist}" FontSize="11.5"
+                                                                                       Foreground="#9CA3AF" TextTrimming="CharacterEllipsis"/>
+                                                                        </StackPanel>
+                                                                    </Button>
+
+                                                                    <Button Content="+ Library"
+                                                                            Command="{Binding #RootWindow.((vm:CatalogueViewModel)DataContext).AddCommand}"
+                                                                            CommandParameter="{Binding}"
+                                                                            Classes="ghost" Padding="8,5" FontSize="11.5"/>
+                                                                </StackPanel>
+                                                            </Border>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </ScrollViewer>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Border>
+
+                <!-- VIEW B: LIBRARY / PLAYLIST TRACK LIST -->
+                <Border IsVisible="{Binding IsLibraryView}" Background="#16151C" CornerRadius="14" Padding="14">
+                    <DockPanel>
+                        <Grid DockPanel.Dock="Top" ColumnDefinitions="2.2*, 1.5*, Auto" Margin="10,2,12,10">
+                            <Button Grid.Column="0" Content="{Binding TitleHeaderText}"
+                                    Classes="sortHeader" Command="{Binding SortByTitleCommand}"/>
+                            <Button Grid.Column="1" Content="{Binding AlbumHeaderText}"
+                                    Classes="sortHeader" Command="{Binding SortByAlbumCommand}"/>
+                            <Button Grid.Column="2" Content="{Binding TimeHeaderText}"
+                                    Classes="sortHeader" Command="{Binding SortByDurationCommand}"/>
+                        </Grid>
+
+                        <ListBox ItemsSource="{Binding Items}"
+                                 SelectedItem="{Binding Selected, Mode=TwoWay}"
+                                 Background="Transparent"
+                                 BorderThickness="0">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate x:DataType="m:StudioTrack">
+                                    <Grid ColumnDefinitions="2.2*, 1.5*, Auto">
+                                        <Grid Grid.Column="0" ColumnDefinitions="Auto, *" Margin="0,0,12,0" ClipToBounds="True">
+                                            <Border Grid.Column="0" Width="42" Height="42" CornerRadius="8"
+                                                    Background="#262036" Margin="0,0,12,0" ClipToBounds="True">
+                                                <Grid>
+                                                    <TextBlock Text="♪" Foreground="#A855F7" FontSize="18"
+                                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                    <Image ui:RemoteImage.Url="{Binding ArtworkUrl}" Stretch="UniformToFill"/>
+                                                </Grid>
+                                            </Border>
+
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Title}" FontSize="14" FontWeight="SemiBold"
+                                                           Foreground="#FFFFFF" TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Text="{Binding Credit.Artist}" FontSize="12"
+                                                           Foreground="#9CA3AF" TextTrimming="CharacterEllipsis"/>
+                                            </StackPanel>
+                                        </Grid>
+
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3" Margin="0,0,12,0" ClipToBounds="True">
+                                            <TextBlock Text="{Binding AlbumTitle}" FontSize="12" Foreground="#B3B0C2"
+                                                       TextTrimming="CharacterEllipsis"/>
+                                            <Border Background="#262036" CornerRadius="6" Padding="6,2" HorizontalAlignment="Left">
+                                                <TextBlock Text="{Binding Genre}" FontSize="10" FontWeight="SemiBold"
+                                                           Foreground="#C084FC"/>
+                                            </Border>
+                                        </StackPanel>
+
+                                        <TextBlock Grid.Column="2"
+                                                   Text="{Binding Duration, StringFormat='{}{0:mm\\:ss}'}"
+                                                   Foreground="#9CA3AF" FontSize="13"
+                                                   VerticalAlignment="Center"/>
+                                    </Grid>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </DockPanel>
+                </Border>
+            </Grid>
+
+            <!-- COLUMN 4: TRACK DETAILS + FAVORITE + PLAYLIST ACTIONS -->
+            <Border Grid.Column="4" Background="#16151C" CornerRadius="14" Padding="20">
+                <StackPanel Spacing="10">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right"
+                                Content="{Binding FavoriteButtonText}"
+                                Command="{Binding ToggleFavoriteCommand}"
+                                Classes="ghost" Padding="10,4" FontSize="12"/>
+                        <TextBlock Text="NOW INSPECTING" FontSize="11" FontWeight="Bold"
+                                   Foreground="#7E7A8F" VerticalAlignment="Center"/>
+                    </DockPanel>
+
+                    <Border Height="140" CornerRadius="12" ClipToBounds="True">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                                <GradientStop Color="#9333EA" Offset="0"/>
+                                <GradientStop Color="#4C1D95" Offset="0.6"/>
+                                <GradientStop Color="#1E1B29" Offset="1"/>
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <Grid>
+                            <TextBlock Text="♫" FontSize="48" Foreground="#FFFFFF" Opacity="0.85"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            <Image ui:RemoteImage.Url="{Binding SelectedArtworkUrl}" Stretch="UniformToFill"/>
+                            <Button Content="▶ Preview 30s"
+                                    Command="{Binding OpenPreviewCommand}"
+                                    HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                                    Margin="0,0,10,10" Classes="purple" Padding="12,6" FontSize="11.5"/>
+                        </Grid>
+                    </Border>
+
+                    <TextBlock Text="{Binding SelectedTitle}"
+                               FontSize="17" FontWeight="Bold" Foreground="#FFFFFF"
+                               TextWrapping="Wrap"/>
+
+                    <TextBlock Text="{Binding SelectedArtist}"
+                               FontSize="13" Foreground="#C084FC" FontWeight="SemiBold"/>
+
+                    <Border Background="#1F1D29" BorderBrush="#2D2A3B" BorderThickness="1"
+                            CornerRadius="10" Padding="12">
+                        <TextBlock Text="{Binding Details}" Foreground="#E5E5EA"
+                                   TextWrapping="Wrap" FontSize="12.5" LineHeight="19"/>
+                    </Border>
+
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Content="+ Add"
+                                Classes="purple"
+                                Command="{Binding AddToPlaylistCommand}"
+                                Padding="14,7" FontSize="12" Margin="8,0,0,0"/>
+                        <ComboBox ItemsSource="{Binding Playlists}"
+                                  SelectedItem="{Binding TargetPlaylist, Mode=TwoWay}"
+                                  DisplayMemberBinding="{Binding Name}"
+                                  HorizontalAlignment="Stretch"
+                                  FontSize="12"/>
+                    </DockPanel>
+
+                    <Button Content="Remove from Current Playlist"
+                            Classes="ghost"
+                            Command="{Binding RemoveFromPlaylistCommand}"
+                            IsVisible="{Binding CanRemoveFromActivePlaylist}"
+                            HorizontalAlignment="Stretch"
+                            FontSize="12" Padding="12,6"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- ROW 2: INLINE CUSTOM TRACK CREATOR -->
+        <Border Grid.Row="2" Background="#1A1824" BorderBrush="#2E2942" BorderThickness="1"
+                CornerRadius="14" Padding="14,10" Margin="0,12,0,0">
+            <Grid ColumnDefinitions="Auto, 12, 1.3*, 10, 1.2*, 10, 1.1*, 10, 130, 10, Auto">
+                <TextBlock Grid.Column="0" Text="NEW TRACK" FontSize="11" FontWeight="Bold"
+                           Foreground="#C084FC" VerticalAlignment="Center"/>
+                <TextBox Grid.Column="2" Text="{Binding NewTitle, Mode=TwoWay}"
+                         PlaceholderText="Track title..." Background="#22202B" Foreground="#FFFFFF"/>
+                <TextBox Grid.Column="4" Text="{Binding NewArtist, Mode=TwoWay}"
+                         PlaceholderText="Artist..." Background="#22202B" Foreground="#FFFFFF"/>
+                <TextBox Grid.Column="6" Text="{Binding NewAlbum, Mode=TwoWay}"
+                         PlaceholderText="Album (optional)..." Background="#22202B" Foreground="#FFFFFF"/>
+                <ComboBox Grid.Column="8" ItemsSource="{Binding AvailableGenres}"
+                          SelectedItem="{Binding NewGenre, Mode=TwoWay}" HorizontalAlignment="Stretch"/>
+                <Button Grid.Column="10" Content="+ Add Custom"
+                        Classes="ghost" Command="{Binding CreateCustomTrackCommand}"/>
+            </Grid>
+        </Border>
+
+        <!-- ROW 3: FOOTER BAR -->
+        <Border Grid.Row="3" Background="#16151C" CornerRadius="14" Padding="18,12" Margin="0,12,0,0">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="10">
+                    <Button Classes="ghost" Command="{Binding ImportOnlineCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <PathIcon Width="14" Height="14" Foreground="#E5E5EA"
+                                      Data="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/>
+                            <TextBlock Text="Import Online"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Content="Delete Track"
+                            Classes="ghost"
+                            Command="{Binding RemoveCommand}"/>
+                    <Button Content="Save Library"
+                            Classes="purple"
+                            Command="{Binding SaveCommand}"/>
+                </StackPanel>
+
+                <StackPanel VerticalAlignment="Center" Spacing="2">
+                    <TextBlock Text="{Binding TotalLengthText}" FontWeight="Bold" FontSize="13" Foreground="#FFFFFF"/>
+                    <TextBlock Text="{Binding Status}" Foreground="#C084FC" FontSize="12"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+    </Grid>
+</Window>

@@ -16,7 +16,8 @@ public record TrackDto(
     string? DisplayName = null,
     string? Kind = null,
     string? AlbumTitle = null,
-    string? Venue = null);
+    string? Venue = null,
+    string? ArtworkUrl = null);
 
 public class MusicLibraryMap : IItemMapper
 {
@@ -43,7 +44,8 @@ public class MusicLibraryMap : IItemMapper
                 st.DisplayName,
                 nameof(StudioTrack),
                 st.AlbumTitle,
-                null),
+                null,
+                st.ArtworkUrl),
 
             LiveTrack lt => new TrackDto(
                 lt.Id,
@@ -129,7 +131,8 @@ public class MusicLibraryMap : IItemMapper
                 Genre = genre,
                 Duration = duration,
                 Year = dto.Year,
-                AlbumTitle = dto.AlbumTitle
+                AlbumTitle = dto.AlbumTitle,
+                ArtworkUrl = dto.ArtworkUrl
             };
         }
 
