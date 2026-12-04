@@ -1,0 +1,41 @@
+@baseUrl = http://localhost:5235
+@apiKey = {{CAPSTONE_KEY}}
+
+### 1. List all items (200 OK)
+GET {{baseUrl}}/items
+Accept: application/json
+
+### 2. Add item without key (expect 401 Unauthorized)
+POST {{baseUrl}}/items
+Content-Type: application/json
+
+{
+"id": "trk-901",
+"title": "Midnight City",
+"artist": "M83",
+"genre": "Electronic",
+"year": 2011,
+"duration": "00:04:03"
+}
+
+### 3. Add item with key (expect 201 Created)
+POST {{baseUrl}}/items
+Content-Type: application/json
+X-Api-Key: {{apiKey}}
+
+{
+"id": "trk-901",
+"title": "Midnight City",
+"artist": "M83",
+"genre": "Electronic",
+"year": 2011,
+"duration": "00:04:03"
+}
+
+### 4. Get single item (expect 200 OK)
+GET {{baseUrl}}/items/trk-901
+Accept: application/json
+
+### 5. Delete item with key (expect 204 No Content)
+DELETE {{baseUrl}}/items/trk-901
+X-Api-Key: {{apiKey}}

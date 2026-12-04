@@ -33,7 +33,7 @@ public class Lab05Wiring : ILab05Wiring
         if (store is MusicLibraryStore musicStore)
             return musicStore[index];
 
-        return store.All()[index];
+        return store.All().ElementAt(index);
     }
 
     //library[id]
