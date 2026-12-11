@@ -22,7 +22,6 @@ public sealed class TrackRow
     public int Year { get; set; }
     public long DurationTicks { get; set; }
 
-    // Câmpuri specifice subclaselor (nullable în tabelă)
     public string? AlbumTitle { get; set; }
     public string? Venue { get; set; }
     public int? Rating { get; set; }

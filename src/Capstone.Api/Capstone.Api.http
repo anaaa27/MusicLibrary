@@ -1,41 +1,97 @@
 @baseUrl = http://localhost:5235
 @apiKey = {{CAPSTONE_KEY}}
 
-### 1. List all items (200 OK)
+### 1. List all items
 GET {{baseUrl}}/items
 Accept: application/json
 
-### 2. Add item without key (expect 401 Unauthorized)
+### 2. Add item without key
 POST {{baseUrl}}/items
 Content-Type: application/json
 
 {
-"id": "trk-901",
-"title": "Midnight City",
-"artist": "M83",
-"genre": "Electronic",
-"year": 2011,
-"duration": "00:04:03"
+  "id": "trk-901",
+  "title": "Midnight City",
+  "artist": "M83",
+  "genre": "Electronic",
+  "year": 2011,
+  "duration": "00:04:03"
 }
 
-### 3. Add item with key (expect 201 Created)
+### 3. Add item with key (trk-901)
 POST {{baseUrl}}/items
 Content-Type: application/json
 X-Api-Key: {{apiKey}}
 
 {
-"id": "trk-901",
-"title": "Midnight City",
-"artist": "M83",
-"genre": "Electronic",
-"year": 2011,
-"duration": "00:04:03"
+  "id": "trk-901",
+  "title": "Midnight City",
+  "artist": "M83",
+  "genre": "Electronic",
+  "year": 2011,
+  "duration": "00:04:03"
 }
 
-### 4. Get single item (expect 200 OK)
+### 4. Add item with key (trk-902)
+POST {{baseUrl}}/items
+Content-Type: application/json
+X-Api-Key: {{apiKey}}
+
+{
+  "id": "trk-902",
+  "title": "Digital Love",
+  "artist": "Daft Punk",
+  "genre": "Electronic",
+  "year": 2001,
+  "duration": "00:05:01"
+}
+
+### 5. Add item with key (trk-903)
+POST {{baseUrl}}/items
+Content-Type: application/json
+X-Api-Key: {{apiKey}}
+
+{
+  "id": "trk-903",
+  "title": "Starlight",
+  "artist": "Muse",
+  "genre": "Rock",
+  "year": 2006,
+  "duration": "00:04:00"
+}
+
+### 6. Add item with key (trk-904)
+POST {{baseUrl}}/items
+Content-Type: application/json
+X-Api-Key: {{apiKey}}
+
+{
+  "id": "trk-904",
+  "title": "Nightcall",
+  "artist": "Kavinsky",
+  "genre": "Electronic",
+  "year": 2010,
+  "duration": "00:04:18"
+}
+
+### 7. Add item with key (trk-905)
+POST {{baseUrl}}/items
+Content-Type: application/json
+X-Api-Key: {{apiKey}}
+
+{
+  "id": "trk-905",
+  "title": "Do I Wanna Know?",
+  "artist": "Arctic Monkeys",
+  "genre": "Rock",
+  "year": 2013,
+  "duration": "00:04:32"
+}
+
+### 8. Get single item
 GET {{baseUrl}}/items/trk-901
 Accept: application/json
 
-### 5. Delete item with key (expect 204 No Content)
+### 9. Delete item with key
 DELETE {{baseUrl}}/items/trk-901
 X-Api-Key: {{apiKey}}
