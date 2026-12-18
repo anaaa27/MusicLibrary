@@ -1,11 +1,11 @@
 @baseUrl = http://localhost:5235
 @apiKey = {{CAPSTONE_KEY}}
 
-### 1. List all items
+### 1.all items
 GET {{baseUrl}}/items
 Accept: application/json
 
-### 2. Add item without key
+### 2.item without key
 POST {{baseUrl}}/items
 Content-Type: application/json
 
@@ -18,7 +18,7 @@ Content-Type: application/json
   "duration": "00:04:03"
 }
 
-### 3. Add item with key (trk-901)
+### 3.item with key (trk-901)
 POST {{baseUrl}}/items
 Content-Type: application/json
 X-Api-Key: {{apiKey}}
@@ -32,7 +32,7 @@ X-Api-Key: {{apiKey}}
   "duration": "00:04:03"
 }
 
-### 4. Add item with key (trk-902)
+### 4.item with key (trk-902)
 POST {{baseUrl}}/items
 Content-Type: application/json
 X-Api-Key: {{apiKey}}
@@ -46,7 +46,7 @@ X-Api-Key: {{apiKey}}
   "duration": "00:05:01"
 }
 
-### 5. Add item with key (trk-903)
+### 5.item with key (trk-903)
 POST {{baseUrl}}/items
 Content-Type: application/json
 X-Api-Key: {{apiKey}}
@@ -60,7 +60,7 @@ X-Api-Key: {{apiKey}}
   "duration": "00:04:00"
 }
 
-### 6. Add item with key (trk-904)
+### 6.item with key (trk-904)
 POST {{baseUrl}}/items
 Content-Type: application/json
 X-Api-Key: {{apiKey}}
@@ -74,7 +74,7 @@ X-Api-Key: {{apiKey}}
   "duration": "00:04:18"
 }
 
-### 7. Add item with key (trk-905)
+### 7.item with key (trk-905)
 POST {{baseUrl}}/items
 Content-Type: application/json
 X-Api-Key: {{apiKey}}

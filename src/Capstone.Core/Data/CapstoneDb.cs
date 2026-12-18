@@ -28,7 +28,6 @@ public sealed class TrackRow
     public string? ArtworkUrl { get; set; }
     public string? PreviewUrl { get; set; }
 
-    // Foreign key către PlaylistRow (nullable: o piesă poate să nu fie într-un playlist)
     public int? PlaylistPosition { get; set; }
     public PlaylistRow? Playlist { get; set; }
 }
